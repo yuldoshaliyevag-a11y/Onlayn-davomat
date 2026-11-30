@@ -1,85 +1,17 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marg‘ilon 4-son texnikum</title>
-<style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #172554;
-  
 }
-header {
-  background: #123b70;
-  color: white;
-  padding: 25px 15px;
-  text-align: center;
+document.getElementById('content').innerHTML=html;
 }
-main {
-  max-width: 850px;
-  margin: 25px auto;
-  padding: 15px;
+function addItem(){
+let field=document.getElementById('newItem');
+let value=field.value.trim();
+if(!value){alert('Ma’lumot kiriting');return;}
+let list=document.getElementById('items');
+let row=document.createElement('div');
+row.className='item';
+row.textContent=value;
+list.appendChild(row);
+field.value='';
 }
-.card {
-  background: white;
-  padding: 22px;
-  margin-bottom: 16px;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px #00000012;
-}
-h2 { color: #123b70; }
-button {
-  background: #1764b0;
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 18px;
-  margin: 5px;
-  font-size: 16px;
-  cursor: pointer;
-}
-button:hover { background: #0d477f; }
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #64748b;
-}
-@media(max-width:600px) {
-  header { padding: 20px 10px; }
-  header h1 { font-size: 23px; }
-  main { margin: 10px auto; padding: 10px; }
-  .card { padding: 17px; }
-  button { width: 100%; margin: 6px 0; }
-}
-</style>
-</head>
-<body>
-<header>
-  <h1>Marg‘ilon 4-son texnikum</h1>
-  <p>Elektron boshqaruv va davomat tizimi</p>
-</header>
-<main>
-  <section class="card">
-    <h2>Xush kelibsiz!</h2>
-    <p>Texnikumning elektron boshqaruv platformasi.</p>
-  </section>
-  <section class="card">
-    <h2>Asosiy bo‘limlar</h2>
-    <button onclick="alert('Direktor bo‘limi')">Direktor</button>
-    <button onclick="alert('Administrator bo‘limi')">Administrator</button>
-    <button onclick="alert('O‘qituvchi bo‘limi')">O‘qituvchi</button>
-    <button onclick="alert('Ota-onalar bo‘limi')">Ota-onalar</button>
-    <button onclick="alert('Davomat bo‘limi')">Davomat</button>
-  </section>
-  <section class="card">
-    <h2>Platforma haqida</h2>
-    <p>Ushbu sayt kompyuter va mobil telefon ekranlariga moslashtirilgan.</p>
-  </section>
-</main>
-<footer>© 2026 Marg‘ilon 4-son texnikum</footer>
+</script>
 </body>
 </html>
