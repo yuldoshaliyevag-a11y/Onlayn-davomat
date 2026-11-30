@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduCall AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#142d4e;color:white;padding:25px;text-align:center}
+header h1{margin:0}
+.container{max-width:1100px;margin:30px auto;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:14px;padding:25px;box-shadow:0 4px 15px #0001}
+.card h2{color:#2563eb}
+button{background:#2563eb;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white;margin-top:20px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 EduCall AI</h1>
+<p>O‘quvchilar davomatini boshqarish tizimi</p>
+</header>
+<div class="container">
+<div class="cards">
+<div class="card">
+<h2>👨‍🎓 O‘quvchilar</h2>
+<p>Guruh o‘quvchilarini boshqarish</p>
+<h3 id="studentCount">0</h3>
+</div>
+<div class="card">
+<h2>✅ Kelganlar</h2>
+<p>Bugungi davomat</p>
+<h3 id="presentCount">0</h3>
+</div>
+<div class="card">
+<h2>❌ Kelmaganlar</h2>
+<p>Bugungi davomat</p>
+<h3 id="absentCount">0</h3>
+</div>
+<div class="card">
+<h2>🤖 AI Agent</h2>
+<p>AI agent boshqaruv paneli</p>
+<button onclick="alert('AI agent bo‘limi keyingi bosqichda ulanadi!')">Agentni ko‘rish</button>
+</div>
+</div>
+<div class="card" style="margin-top:25px">
+<h2>📋 Davomat paneli</h2>
+<p>EduCall AI tizimining boshlang‘ich sahifasi.</p>
+<button onclick="addStudent()">+ O‘quvchi qo‘shish</button>
+<table>
+<thead><tr><th>№</th><th>O‘quvchi</th><th>Holati</th></tr></thead>
+<tbody id="students"></tbody>
+</table>
+</div>
+</div>
+<footer>EduCall AI | Davomat boshqaruv tizimi</footer>
+<script>
+let list=[];
+function addStudent(){
+let name=prompt("O‘quvchi ismini kiriting:");
+if(!name)return;
+list.push({name:name,present:false});
+render();
+}
+function render(){
+document.getElementById("students").innerHTML=list.map((s,i)=>
+`<tr><td>${i+1}</td><td>${s.name}</td><td>
+<button onclick="toggle(${i})">${s.present?'✅ Kelgan':'❌ Kelmagan'}</button>
+</td></tr>`).join("");
+document.getElementById("studentCount").innerText=list.length;
+document.getElementById("presentCount").innerText=list.filter(s=>s.present).length;
+document.getElementById("absentCount").innerText=list.filter(s=>!s.present).length;
+}
+function toggle(i){list[i].present=!list[i].present;render();}
+</script>
+</body>
+</html>
