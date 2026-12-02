@@ -254,4 +254,43 @@ function logout(){
 </script>
 </body>
 </html>
+function loginUser() {
+    const role = document.getElementById("role").value;
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
 
+    const accounts = {
+        director: {
+            username: "director",
+            password: "12345",
+            name: "Direktor"
+        },
+        admin: {
+            username: "admin",
+            password: "12345",
+            name: "Administrator"
+        },
+        teacher: {
+            username: "teacher",
+            password: "12345",
+            name: "O‘qituvchi"
+        }
+    };
+
+    const account = accounts[role];
+
+    if (account && user === account.username && pass === account.password) {
+        document.getElementById("error").innerText = "";
+        document.getElementById("login").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        document.getElementById("welcome").innerText =
+            "Xush kelibsiz, " + account.name;
+
+        currentRole = role;
+        createMenu();
+        showPage("Bosh sahifa");
+    } else {
+        document.getElementById("error").innerText =
+            "Login yoki parol noto‘g‘ri!";
+    }
+}
