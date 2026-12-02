@@ -699,3 +699,581 @@ function logout(){
 </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduCall AI — Texnikum boshqaruv tizimi</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#183452}
+header{background:#123b70;color:white;padding:20px;text-align:center}
+.login{max-width:430px;margin:45px auto;background:white;padding:25px;border-radius:14px;box-shadow:0 5px 20px #0001}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px}
+button{background:#1764b0;color:white;border:0;padding:11px 15px;margin:4px;border-radius:7px;cursor:pointer}
+button:hover{background:#123b70}
+button.danger{background:#c62828}
+button.secondary{background:#64748b}
+#app{display:none}
+nav{background:white;padding:12px;display:flex;flex-wrap:wrap;gap:5px;box-shadow:0 2px 5px #0001}
+main{max-width:1250px;margin:auto;padding:15px}
+.card{background:white;padding:20px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:28px;font-weight:bold;color:#1764b0}
+.error{color:#c62828}
+.success{color:#16803c}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:10px;border:1px solid #ddd;text-align:left}
+th{background:#eaf1f8}
+.table-wrap{overflow-x:auto}
+.small{color:#64748b;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+<h2>🎓 EduCall AI</h2>
+<p>Marg‘ilon shahar 4-son texnikum</p>
+<h3>Yagona kirish tizimi</h3>
+<label>Foydalanuvchi roli</label>
+<select id="role">
+<option value="director">Direktor</option>
+<option value="admin">Administrator</option>
+<option value="teacher">O‘qituvchi</option>
+</select>
+<label>Login</label>
+<input id="username" placeholder="Login" autocomplete="username">
+<label>Parol</label>
+<input id="password" type="password" placeholder="Parol" autocomplete="current-password">
+<button id="loginButton" type="button">Tizimga kirish</button>
+<p id="loginError" class="error"></p>
+<p class="small">Sinov loginlari: director, admin, teacher. Parol: 12345.</p>
+</section>
+
+<div id="app">
+<header>
+<h2>Marg‘ilon shahar 4-son texnikum</h2>
+<p>EduCall AI — Elektron boshqaruv tizimi</p>
+<p id="welcome"></p>
+</header>
+<nav id="menu"></nav>
+<main id="content"></main>
+</div>
+
+<script>
+"use strict";
+
+/* 1. FOYDALANUVCHI ROLLARI */
+const accounts={
+ director:{username:"director",password:"12345",name:"Direktor"},
+ admin:{username:"admin",password:"12345",name:"Administrator"},
+ teacher:{username:"teacher",password:"12345",name:"O‘qituvchi"}
+};
+
+let currentRole="";
+let students=[];
+let groups=[];
+let attendance={};
+
+function loadData(){
+ try{
+  students=JSON.parse(localStorage.getItem("educall_students")||"[]");
+  groups=JSON.parse(localStorage.getItem("educall_groups")||"[]");
+  attendance=JSON.parse(localStorage.getItem("educall_attendance")||"{}");
+  if(!Array.isArray(students))students=[];
+  if(!Array.isArray(groups))groups=[];
+  if(!attendance||typeof attendance!=="object")attendance={};
+ }catch(e){
+  students=[];groups=[];attendance={};
+ }
+}
+loadData();
+
+/* 2. MA'LUMOTLARNI SAQLASH */
+function saveData(){
+ try{
+  localStorage.setItem("educall_students",JSON.stringify(students));
+  localStorage.setItem("educall_groups",JSON.stringify(groups));
+  localStorage.setItem("educall_attendance",JSON.stringify(attendance));
+  return true;
+ }catch(e){
+  alert("Saqlashda xatolik. Brauzer xotirasini tekshiring.");
+  return false;
+ }
+}
+
+/* 3. YAGONA KIRISH TIZIMI */
+document.getElementById("loginButton").addEventListener("click",loginUser);
+document.getElementById("password").addEventListener("keydown",e=>{
+ if(e.key==="Enter")loginUser();
+});
+
+function loginUser(){
+ const role=document.getElementById("role").value;
+ const username=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+ const account=accounts[role];
+
+ if(account&&username===account.username&&password===account.password){
+  currentRole=role;
+  document.getElementById("loginError").textContent="";
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("welcome").textContent="Xush kelibsiz, "+account.name;
+  createMenu();
+  showPage("Bosh sahifa");
+ }else{
+  document.getElementById("loginError").textContent="Login yoki parol noto‘g‘ri!";
+ }
+}
+
+/* 4. ROLLARGA MOS KABINETLAR */
+function createMenu(){
+ const menus={
+  director:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar"],
+  admin:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar","Sozlamalar"],
+  teacher:["Bosh sahifa","O‘quvchilar","Davomat"]
+ };
+ const menu=document.getElementById("menu");
+ menu.innerHTML="";
+
+ menus[currentRole].forEach(page=>{
+  const button=document.createElement("button");
+  button.textContent=page;
+  button.addEventListener("click",()=>showPage(page));
+  menu.appendChild(button);
+ });
+
+ const exit=document.createElement("button");
+ exit.textContent="Chiqish";
+ exit.className="danger";
+ exit.addEventListener("click",logout);
+ menu.appendChild(exit);
+}
+
+/* 5. SAHIFALARNI BOSHQARISH */
+function showPage(page){
+ const el=document.getElementById("content");
+
+ if(page==="Bosh sahifa"){
+  const today=getToday();
+  const todayData=attendance[today]||{};
+  const present=students.filter(s=>todayData[s.id]===true).length;
+  const absent=students.filter(s=>todayData[s.id]===false).length;
+
+  el.innerHTML=`
+  <h2>Boshqaruv paneli</h2>
+  <div class="grid">
+   <div class="card">Jami o‘quvchilar<p class="stat">${students.length}</p></div>
+   <div class="card">Guruhlar<p class="stat">${groups.length}</p></div>
+   <div class="card">Bugun kelganlar<p class="stat">${present}</p></div>
+   <div class="card">Bugun kelmaganlar<p class="stat">${absent}</p></div>
+  </div>
+  <div class="card">
+   <h3>EduCall AI</h3>
+   <p>Bugungi sana: ${today}</p>
+   <p>Kerakli bo‘limni yuqoridagi menyudan tanlang.</p>
+  </div>`;
+ }
+
+ else if(page==="Guruhlar"){
+  renderGroups();
+ }
+
+ else if(page==="O‘quvchilar"){
+  renderStudentPage();
+ }
+
+ else if(page==="Davomat"){
+  renderAttendancePage();
+ }
+
+ else if(page==="Hisobotlar"){
+  renderReports();
+ }
+
+ else if(page==="Sozlamalar"){
+  el.innerHTML=`
+  <div class="card">
+   <h2>Tizim sozlamalari</h2>
+   <p>EduCall AI prototipi</p>
+   <p>Ma'lumotlar ushbu brauzer xotirasida saqlanadi.</p>
+   <button class="danger" onclick="clearDemoData()">Sinov ma'lumotlarini tozalash</button>
+  </div>`;
+ }
+}
+
+/* 6. GURUHLAR BO'LIMI */
+function renderGroups(){
+ const el=document.getElementById("content");
+ const canEdit=currentRole==="admin";
+ el.innerHTML=`
+ <div class="card">
+  <h2>Guruhlar boshqaruvi</h2>
+  ${canEdit?'<button onclick="addGroup()">Yangi guruh qo‘shish</button>':""}
+  <div class="table-wrap">
+   <table>
+    <tr><th>№</th><th>Guruh nomi</th><th>O‘quvchilar soni</th><th>Amallar</th></tr>
+    ${groups.map((g,i)=>`
+     <tr>
+      <td>${i+1}</td>
+      <td>${escapeHTML(g)}</td>
+      <td>${students.filter(s=>s.group===g).length}</td>
+      <td>${canEdit?`
+       <button onclick="editGroup(${i})">Tahrirlash</button>
+       <button class="danger" onclick="deleteGroup(${i})">O‘chirish</button>`:"Ko‘rish"}</td>
+     </tr>`).join("")}
+   </table>
+  </div>
+  ${groups.length===0?"<p>Hozircha guruhlar yo‘q.</p>":""}
+ </div>`;
+}
+
+function addGroup(){
+ const name=prompt("Yangi guruh nomini kiriting:");
+ if(!name||!name.trim())return;
+ const value=name.trim();
+ if(groups.includes(value))return alert("Bu guruh mavjud!");
+ groups.push(value);
+ if(saveData())renderGroups();
+}
+function editGroup(i){
+ const old=groups[i];
+ const name=prompt("Guruh nomi:",old);
+ if(!name||!name.trim())return;
+ if(groups.some((g,index)=>g===name.trim()&&index!==i))
+  return alert("Bunday guruh mavjud!");
+ students.forEach(s=>{if(s.group===old)s.group=name.trim();});
+ groups[i]=name.trim();
+ if(saveData())renderGroups();
+}
+function deleteGroup(i){
+ const name=groups[i];
+ if(students.some(s=>s.group===name))
+  return alert("Bu guruhda o‘quvchilar bor. Avval ularni boshqa guruhga o‘tkazing.");
+ if(!confirm("Guruhni o‘chirasizmi?"))return;
+ groups.splice(i,1);
+ if(saveData())renderGroups();
+}
+
+/* 7. O‘QUVCHILAR BAZASI */
+function renderStudentPage(){
+ const el=document.getElementById("content");
+ const canEdit=currentRole!=="teacher";
+
+ el.innerHTML=`
+ <div class="card">
+  <h2>O‘quvchilar bazasi</h2>
+  ${canEdit?`
+   <h3>Yangi o‘quvchi qo‘shish</h3>
+   <input id="newName" placeholder="F.I.Sh.">
+   <label>Tug‘ilgan sana</label>
+   <input id="birthDate" type="date">
+   <label>Guruh</label>
+   <input id="groupName" list="groupOptions" placeholder="Guruh nomi">
+   <datalist id="groupOptions">${groups.map(g=>`<option value="${escapeHTML(g)}">`).join("")}</datalist>
+   <input id="phone" placeholder="O‘quvchi telefoni">
+   <input id="parentPhone" placeholder="Ota-ona telefoni">
+   <input id="address" placeholder="Yashash manzili">
+   <button onclick="addStudent()">O‘quvchini saqlash</button>
+   <hr>
+   <h3>Excel bilan ishlash</h3>
+   <input type="file" id="excelFile" accept=".xlsx,.xls">
+   <button onclick="importExcel()">Excel fayldan yuklash</button>
+   <button onclick="exportExcel()">Excel faylga chiqarish</button>
+  `:""}
+  <h3>O‘quvchilar ro‘yxati</h3>
+  <input id="searchStudent" placeholder="F.I.Sh. yoki guruh bo‘yicha qidirish" oninput="filterStudents()">
+  <select id="studentGroupFilter" onchange="filterStudents()">
+   <option value="">Barcha guruhlar</option>
+   ${groups.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("")}
+  </select>
+  <div id="studentTable"></div>
+ </div>`;
+ filterStudents();
+}
+
+function addStudent(){
+ const name=document.getElementById("newName").value.trim();
+ const birth=document.getElementById("birthDate").value;
+ const group=document.getElementById("groupName").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const parent=document.getElementById("parentPhone").value.trim();
+ const address=document.getElementById("address").value.trim();
+
+ if(!name||!group)return alert("F.I.Sh. va guruhni kiriting!");
+ if(!groups.includes(group))groups.push(group);
+
+ students.push({
+  id:makeId(),name,birth,group,phone,parent,address
+ });
+
+ if(saveData()){
+  renderStudentPage();
+  alert("O‘quvchi saqlandi!");
+ }
+}
+
+function filterStudents(){
+ const search=document.getElementById("searchStudent");
+ const table=document.getElementById("studentTable");
+ const groupFilter=document.getElementById("studentGroupFilter");
+ if(!search||!table)return;
+
+ const q=search.value.toLowerCase().trim();
+ const group=groupFilter?groupFilter.value:"";
+ const filtered=students.map((s,i)=>({...s,index:i})).filter(s=>
+  ((s.name||"").toLowerCase().includes(q)||
+   (s.group||"").toLowerCase().includes(q))&&
+  (!group||s.group===group)
+ );
+
+ table.innerHTML=`
+ <div class="table-wrap"><table>
+ <tr><th>№</th><th>F.I.Sh.</th><th>Guruh</th><th>Tug‘ilgan sana</th>
+ <th>Telefon</th><th>Ota-ona telefoni</th><th>Manzil</th><th>Amallar</th></tr>
+ ${filtered.map(s=>`
+ <tr>
+ <td>${s.index+1}</td>
+ <td>${escapeHTML(s.name)}</td>
+ <td>${escapeHTML(s.group||"")}</td>
+ <td>${escapeHTML(s.birth||"")}</td>
+ <td>${escapeHTML(s.phone||"")}</td>
+ <td>${escapeHTML(s.parent||"")}</td>
+ <td>${escapeHTML(s.address||"")}</td>
+ <td>${currentRole!=="teacher"?`
+  <button onclick="editStudent(${s.index})">Tahrirlash</button>
+  <button class="danger" onclick="deleteStudent(${s.index})">O‘chirish</button>
+ `:"Ko‘rish"}</td>
+ </tr>`).join("")}
+ </table></div>
+ <p>Jami: ${filtered.length} nafar o‘quvchi</p>`;
+}
+
+function editStudent(i){
+ const s=students[i];
+ const name=prompt("F.I.Sh.",s.name);
+ if(name===null)return;
+ if(!name.trim())return alert("F.I.Sh. bo‘sh bo‘lmasin!");
+ const group=prompt("Guruh",s.group||"");
+ if(group===null||!group.trim())return;
+ const birth=prompt("Tug‘ilgan sana (YYYY-MM-DD)",s.birth||"");
+ if(birth===null)return;
+ const phone=prompt("O‘quvchi telefoni",s.phone||"");
+ if(phone===null)return;
+ const parent=prompt("Ota-ona telefoni",s.parent||"");
+ if(parent===null)return;
+ const address=prompt("Manzil",s.address||"");
+ if(address===null)return;
+
+ s.name=name.trim();s.group=group.trim();s.birth=birth;
+ s.phone=phone.trim();s.parent=parent.trim();s.address=address.trim();
+ if(!groups.includes(s.group))groups.push(s.group);
+ if(saveData())renderStudentPage();
+}
+
+function deleteStudent(i){
+ if(!confirm("O‘quvchini o‘chirishni tasdiqlaysizmi?"))return;
+ const id=students[i].id;
+ students.splice(i,1);
+ Object.keys(attendance).forEach(date=>delete attendance[date][id]);
+ if(saveData())renderStudentPage();
+}
+
+/* 8. DAVOMAT — SANA BO‘YICHA TARIX */
+function getToday(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function renderAttendancePage(){
+ const el=document.getElementById("content");
+ el.innerHTML=`
+ <div class="card">
+  <h2>Davomat nazorati</h2>
+  <label>Davomat sanasi</label>
+  <input type="date" id="attendanceDate" value="${getToday()}" onchange="renderAttendanceList()">
+  <label>Guruh</label>
+  <select id="attendanceGroup" onchange="renderAttendanceList()">
+   <option value="">Barcha guruhlar</option>
+   ${groups.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("")}
+  </select>
+  <div id="attendanceList"></div>
+ </div>`;
+ renderAttendanceList();
+}
+
+function renderAttendanceList(){
+ const el=document.getElementById("attendanceList");
+ const date=document.getElementById("attendanceDate")?.value||getToday();
+ const group=document.getElementById("attendanceGroup")?.value||"";
+ if(!el)return;
+
+ const day=attendance[date]||{};
+ const list=students.filter(s=>!group||s.group===group);
+ const present=list.filter(s=>day[s.id]===true).length;
+ const absent=list.filter(s=>day[s.id]===false).length;
+
+ el.innerHTML=`
+ <div class="grid">
+  <div class="card">Jami: <span class="stat">${list.length}</span></div>
+  <div class="card">Kelgan: <span class="stat">${present}</span></div>
+  <div class="card">Kelmagan: <span class="stat">${absent}</span></div>
+  <div class="card">Belgilanmagan: <span class="stat">${list.length-present-absent}</span></div>
+ </div>
+ <div class="table-wrap"><table>
+ <tr><th>№</th><th>F.I.Sh.</th><th>Guruh</th><th>Holati</th><th>Belgilash</th></tr>
+ ${list.map((s,i)=>{
+  const status=day[s.id]===true?"Kelgan":day[s.id]===false?"Kelmagan":"Belgilanmagan";
+  return `<tr>
+   <td>${i+1}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.group||"")}</td>
+   <td>${status}</td>
+   <td>${currentRole!=="director"?`
+    <button onclick="setAttendance('${s.id}',true)">Keldi</button>
+    <button class="danger" onclick="setAttendance('${s.id}',false)">Kelmadi</button>
+    <button class="secondary" onclick="clearAttendance('${s.id}')">Bekor</button>
+   `:"Ko‘rish"}</td>
+  </tr>`;
+ }).join("")}
+ </table></div>`;
+}
+
+function setAttendance(id,present){
+ const date=document.getElementById("attendanceDate").value;
+ if(!attendance[date])attendance[date]={};
+ attendance[date][id]=present;
+ if(saveData())renderAttendanceList();
+}
+function clearAttendance(id){
+ const date=document.getElementById("attendanceDate").value;
+ if(attendance[date])delete attendance[date][id];
+ if(saveData())renderAttendanceList();
+}
+
+/* 9. HISOBOTLAR */
+function renderReports(){
+ const el=document.getElementById("content");
+ const dates=Object.keys(attendance).sort().reverse();
+ let rows="";
+ dates.forEach(date=>{
+  const day=attendance[date]||{};
+  const present=students.filter(s=>day[s.id]===true).length;
+  const absent=students.filter(s=>day[s.id]===false).length;
+  const marked=present+absent;
+  const percent=marked?Math.round(present/marked*100):0;
+  rows+=`<tr><td>${date}</td><td>${marked}</td><td>${present}</td><td>${absent}</td><td>${percent}%</td></tr>`;
+ });
+
+ el.innerHTML=`
+ <div class="card">
+  <h2>Hisobotlar</h2>
+  <div class="grid">
+   <div class="card">Jami o‘quvchilar<p class="stat">${students.length}</p></div>
+   <div class="card">Guruhlar<p class="stat">${groups.length}</p></div>
+   <div class="card">Davomat kunlari<p class="stat">${dates.length}</p></div>
+  </div>
+  <button onclick="exportExcel()">Excel hisobotini yuklash</button>
+  <h3>Kunlik davomat tarixi</h3>
+  <div class="table-wrap"><table>
+   <tr><th>Sana</th><th>Belgilangan</th><th>Kelgan</th><th>Kelmagan</th><th>Davomat foizi</th></tr>
+   ${rows}
+  </table></div>
+  ${dates.length===0?"<p>Hozircha davomat tarixi mavjud emas.</p>":""}
+ </div>`;
+}
+
+/* 10. EXCEL EKSPORT */
+function exportExcel(){
+ if(typeof XLSX==="undefined")return alert("Excel kutubxonasi yuklanmadi. Internetni tekshiring.");
+
+ const studentRows=students.map((s,i)=>({
+  "№":i+1,"F.I.Sh.":s.name,"Tug‘ilgan sana":s.birth,
+  "Guruh":s.group,"Telefon":s.phone,
+  "Ota-ona telefoni":s.parent,"Manzil":s.address
+ }));
+
+ const attendanceRows=[];
+ Object.keys(attendance).sort().forEach(date=>{
+  students.forEach(s=>{
+   const value=attendance[date][s.id];
+   attendanceRows.push({
+    "Sana":date,"F.I.Sh.":s.name,"Guruh":s.group,
+    "Davomat":value===true?"Kelgan":value===false?"Kelmagan":"Belgilanmagan"
+   });
+  });
+ });
+
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(studentRows),"Oquvchilar");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(attendanceRows),"Davomat");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(groups.map(g=>({"Guruh":g}))),"Guruhlar");
+ XLSX.writeFile(wb,"EduCall_AI_Hisobot.xlsx");
+}
+
+/* 11. EXCEL IMPORT */
+function importExcel(){
+ if(typeof XLSX==="undefined")return alert("Excel kutubxonasi yuklanmadi.");
+ const file=document.getElementById("excelFile").files[0];
+ if(!file)return alert("Avval Excel faylini tanlang.");
+
+ const reader=new FileReader();
+ reader.onload=e=>{
+  try{
+   const wb=XLSX.read(e.target.result,{type:"array"});
+   const sheet=wb.Sheets[wb.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(sheet);
+   const imported=rows.map(r=>({
+    id:makeId(),
+    name:String(r["F.I.Sh."]||"").trim(),
+    birth:String(r["Tug‘ilgan sana"]||""),
+    group:String(r["Guruh"]||"").trim(),
+    phone:String(r["Telefon"]||""),
+    parent:String(r["Ota-ona telefoni"]||""),
+    address:String(r["Manzil"]||"")
+   })).filter(s=>s.name&&s.group);
+
+   if(!imported.length)return alert("Mos ma’lumot topilmadi. Excel ustun nomlarini tekshiring.");
+   imported.forEach(s=>{
+    students.push(s);
+    if(!groups.includes(s.group))groups.push(s.group);
+   });
+   if(saveData()){
+    renderStudentPage();
+    alert(imported.length+" nafar o‘quvchi yuklandi.");
+   }
+  }catch(err){
+   alert("Excel faylini o‘qishda xatolik yuz berdi.");
+  }
+ };
+ reader.readAsArrayBuffer(file);
+}
+
+/* 12. YORDAMCHI FUNKSIYALAR */
+function makeId(){
+ return "st_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function clearDemoData(){
+ if(!confirm("Barcha sinov o‘quvchilari, guruhlari va davomat ma’lumotlari o‘chadi. Davom etasizmi?"))return;
+ students=[];groups=[];attendance={};
+ if(saveData())showPage("Sozlamalar");
+}
+function logout(){
+ currentRole="";
+ document.getElementById("app").style.display="none";
+ document.getElementById("login").style.display="block";
+ document.getElementById("username").value="";
+ document.getElementById("password").value="";
+ document.getElementById("role").value="director";
+}
+</script>
+</body>
+</html>
