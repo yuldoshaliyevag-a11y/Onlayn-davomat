@@ -1,140 +1,50 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marg‘ilon 4-son texnikum</title>
-<style>
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#17365d}
-header{background:#123b70;color:white;text-align:center;padding:25px 10px}
-main{max-width:900px;margin:20px auto;padding:12px}
-.card{background:white;padding:20px;margin:15px 0;border-radius:12px}
-button{background:#1764b0;color:white;border:0;padding:13px;margin:5px;border-radius:8px;cursor:pointer}
-input{display:block;width:100%;padding:12px;margin:10px 0;box-sizing:border-box}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<header>
-<h1>Marg‘ilon shahar 4-son texnikum</h1>
-<p>Elektron Boshqaruv va Davomat Tizimi</p>
-</header>
-<main>
-<section class="card" id="home">
-<h2>Xush kelibsiz!</h2>
-<button onclick="alert('Direktor bo‘limi')">Direktor</button>
-<button onclick="showAdmin()">Administrator</button>
-<button onclick="alert('O‘qituvchi bo‘limi')">O‘qituvchi</button>
-<button onclick="alert('Ota-onalar bo‘limi')">Ota-onalar</button>
-<button onclick="alert('Davomat bo‘limi')">Davomat</button>
-</section>
-<section class="card hidden" id="login">
-<h2>Administrator kirishi</h2>
-<input id="username" placeholder="Login">
-<input id="password" type="password" placeholder="Parol">
-<button onclick="enterAdmin()">Kirish</button>
-<button onclick="goHome()">Ortga</button>
-<p id="message"></p>
-</section>
-<section class="hidden" id="panel">
-<div class="card">
-<h2>Administrator paneli</h2>
-<button onclick="openSection('Guruhlar')">Guruhlar</button>
-<button onclick="openSection('O‘quvchilar')">O‘quvchilar</button>
-<button onclick="openSection('O‘qituvchilar')">O‘qituvchilar</button>
-<button onclick="openSection('Davomat')">Davomat</button>
-<button onclick="openSection('Hisobotlar')">Hisobotlar</button>
-<button onclick="goHome()">Chiqish</button>
-</div>
-<div class="card" id="content">
-Bo‘limni tanlang.
-</div>
-</section>
-</main>
-<script>
-function showAdmin(){
-home.classList.add('hidden');
-login.classList.remove('hidden');
-}
-function goHome(){
-home.classList.remove('hidden');
-login.classList.add('hidden');
-panel.classList.add('hidden');
-}
-function enterAdmin(){
-if(username.value==='admin' && password.value==='12345'){
-home.classList.add('hidden');
-login.classList.add('hidden');
-panel.classList.remove('hidden');
-}else{
-message.innerText='Login yoki parol noto‘g‘ri!';
-}
-}
-function openSection(name){
-content.innerHTML='<h2>'+name+'</h2><input id="newItem" placeholder="Nomini kiriting"><button onclick="addItem()">Qo‘shish</button><div id="items"></div>';
-}
-function addItem(){
-let value=document.getElementById('newItem').value.trim();
-if(!value){alert('Ma’lumot kiriting');return;}
-let row=document.createElement('p');
-row.textContent=value;
-document.getElementById('items').appendChild(row);
-document.getElementById('newItem').value='';
-}
-</script>
-</body>
-</html>
 
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elektron Boshqaruv va Davomat Tizimi</title>
+<title>EduCall AI - Marg‘ilon 4-son texnikum</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#1e293b}
-.login{max-width:420px;margin:65px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 8px 30px #0001}
-h1,h2{text-align:center;color:#174b86}
-input,select{width:100%;padding:13px;margin:10px 0;border:1px solid #cbd5e1;border-radius:8px}
-button{padding:12px 16px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
-button:hover{background:#174b86}
-.primary{width:100%;margin-top:12px}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#17365d}
+header{background:#123b70;color:white;text-align:center;padding:22px}
+.login{max-width:430px;margin:45px auto;background:white;padding:25px;border-radius:14px}
+input,select{width:100%;padding:13px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#1764b0;color:white;border:0;padding:12px 17px;margin:5px;border-radius:8px;cursor:pointer}
+button:hover{background:#123b70}
 #app{display:none}
-header{background:#173b65;color:white;padding:20px}
-header h2{color:white;margin:0}
-nav{background:#fff;padding:15px;display:flex;gap:10px;flex-wrap:wrap}
-nav button{background:#e2e8f0;color:#173b65}
-main{padding:25px;max-width:1200px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-.card{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 12px #0001;margin-bottom:16px}
-.stat{font-size:30px;color:#2563eb;font-weight:bold}
-table{width:100%;border-collapse:collapse;background:white}
-td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
-.hidden{display:none}
-.error{color:#dc2626}
+nav{background:white;padding:12px;display:flex;flex-wrap:wrap;gap:5px}
+main{max-width:1100px;margin:20px auto;padding:12px}
+.card{background:white;padding:20px;margin:12px 0;border-radius:12px}
+.error{color:red}
+.stat{font-size:28px;font-weight:bold;color:#1764b0}
 </style>
 </head>
 <body>
 
 <section class="login" id="login">
-<h1>🎓 Elektron Boshqaruv va Davomat Tizimi</h1>
-<p style="text-align:center">Yagona kirish tizimi</p>
-<label>Foydalanuvchi rolini tanlang</label>
+<h2>🎓 EduCall AI</h2>
+<p>Marg‘ilon shahar 4-son texnikum</p>
+<h3>Yagona kirish tizimi</h3>
+
+<label>Foydalanuvchi roli</label>
 <select id="role">
 <option value="director">Direktor</option>
 <option value="admin">Administrator</option>
 <option value="teacher">O‘qituvchi</option>
 </select>
+
 <input id="username" placeholder="Login">
 <input id="password" type="password" placeholder="Parol">
-<button class="primary" onclick="loginUser()">Tizimga kirish</button>
+
+<button type="button" onclick="loginUser()">Tizimga kirish</button>
 <p id="error" class="error"></p>
 </section>
 
 <div id="app">
 <header>
-<h2>🎓 Elektron Boshqaruv va Davomat Tizimi</h2>
+<h2>Marg‘ilon shahar 4-son texnikum</h2>
 <p id="welcome"></p>
 </header>
 <nav id="menu"></nav>
@@ -142,10 +52,10 @@ td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
 </div>
 
 <script>
-const accounts={
- director:{username:"director",password:"12345",name:"Direktor",role:"director"},
- admin:{username:"admin",password:"12345",name:"Administrator",role:"admin"},
- teacher:{username:"teacher",password:"12345",name:"O‘qituvchi",role:"teacher"}
+const accounts = {
+ director:{username:"director",password:"12345",name:"Direktor"},
+ admin:{username:"admin",password:"12345",name:"Administrator"},
+ teacher:{username:"teacher",password:"12345",name:"O‘qituvchi"}
 };
 
 let currentRole="";
@@ -157,15 +67,16 @@ function loginUser(){
  const pass=document.getElementById("password").value;
  const account=accounts[role];
 
- if(user===account.username && pass===account.password){
- currentRole=role;
- document.getElementById("login").style.display="none";
- document.getElementById("app").style.display="block";
- document.getElementById("welcome").innerText="Xush kelibsiz, "+account.name;
- createMenu();
- showPage("Bosh sahifa");
+ if(account && user===account.username && pass===account.password){
+  currentRole=role;
+  document.getElementById("error").innerText="";
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("welcome").innerText="Xush kelibsiz, "+account.name;
+  createMenu();
+  showPage("Bosh sahifa");
  }else{
- document.getElementById("error").innerText="Login, parol yoki rol noto‘g‘ri!";
+  document.getElementById("error").innerText="Login yoki parol noto‘g‘ri!";
  }
 }
 
@@ -175,122 +86,94 @@ function createMenu(){
  admin:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar","Sozlamalar"],
  teacher:["Bosh sahifa","O‘quvchilar","Davomat"]
  };
- document.getElementById("menu").innerHTML=
- menus[currentRole].map(x=>`<button onclick="showPage('${x}')">${x}</button>`).join("")+
- `<button onclick="logout()" style="background:#dc2626;color:white">Chiqish</button>`;
+ document.getElementById("menu").innerHTML="";
+ menus[currentRole].forEach(item=>{
+  const btn=document.createElement("button");
+  btn.textContent=item;
+  btn.onclick=()=>showPage(item);
+  document.getElementById("menu").appendChild(btn);
+ });
+ const exit=document.createElement("button");
+ exit.textContent="Chiqish";
+ exit.onclick=logout;
+ document.getElementById("menu").appendChild(exit);
 }
 
 function showPage(page){
- const content=document.getElementById("content");
+ const el=document.getElementById("content");
+
  if(page==="Bosh sahifa"){
- content.innerHTML=`
- <h2>Boshqaruv paneli</h2>
- <div class="cards">
- <div class="card">👨‍🎓 O‘quvchilar<div class="stat">${students.length}</div></div>
- <div class="card">✅ Kelganlar<div class="stat">${students.filter(s=>s.present).length}</div></div>
- <div class="card">❌ Kelmaganlar<div class="stat">${students.filter(s=>!s.present).length}</div></div>
- </div>
- <div class="card"><h3>EduCall AI</h3><p>Davomat boshqaruv tizimiga xush kelibsiz!</p></div>`;
- }
- else if(page==="O‘quvchilar"){
- content.innerHTML=`
- <div class="card"><h2>O‘quvchilar ro‘yxati</h2>
- ${currentRole==="director"||currentRole==="admin"?'<input id="newName" placeholder="O‘quvchi F.I.Sh."><button onclick="addStudent()">O‘quvchi qo‘shish</button>':""}
- <div id="studentList"></div></div>`;
- renderStudents();
- }
- else if(page==="Davomat"){
- content.innerHTML='<div class="card"><h2>Davomat nazorati</h2><div id="attendance"></div></div>';
- renderAttendance();
+  el.innerHTML=`<div class="card"><h2>Boshqaruv paneli</h2>
+  <p>O‘quvchilar: <span class="stat">${students.length}</span></p>
+  <p>Kelganlar: <span class="stat">${students.filter(s=>s.present).length}</span></p>
+  <p>Kelmaganlar: <span class="stat">${students.filter(s=>!s.present).length}</span></p></div>`;
  }
  else if(page==="Guruhlar"){
- content.innerHTML='<div class="card"><h2>Guruhlar</h2><p>9-26 guruhi</p><p>Guruhdagi o‘quvchilar: '+students.length+'</p></div>';
+  el.innerHTML='<div class="card"><h2>Guruhlar</h2><p>9-26 guruhi</p></div>';
+ }
+ else if(page==="O‘quvchilar"){
+  el.innerHTML='<div class="card"><h2>O‘quvchilar</h2>'+
+  (currentRole!=="teacher"?'<input id="newName" placeholder="O‘quvchi F.I.Sh."><button onclick="addStudent()">O‘quvchi qo‘shish</button>':'')+
+  '<div id="studentList"></div></div>';
+  renderStudents();
+ }
+ else if(page==="Davomat"){
+  el.innerHTML='<div class="card"><h2>Davomat nazorati</h2><div id="attendance"></div></div>';
+  renderAttendance();
  }
  else if(page==="Hisobotlar"){
- content.innerHTML='<div class="card"><h2>Davomat hisoboti</h2><p>Jami o‘quvchilar: '+students.length+'</p><p>Kelganlar: '+students.filter(s=>s.present).length+'</p><p>Kelmaganlar: '+students.filter(s=>!s.present).length+'</p></div>';
+  el.innerHTML=`<div class="card"><h2>Hisobotlar</h2>
+  <p>Jami: ${students.length}</p>
+  <p>Kelganlar: ${students.filter(s=>s.present).length}</p>
+  <p>Kelmaganlar: ${students.filter(s=>!s.present).length}</p></div>`;
  }
  else if(page==="Sozlamalar"){
- content.innerHTML='<div class="card"><h2>Sozlamalar</h2><p>EduCall AI tizimi sozlamalari</p></div>';
+  el.innerHTML='<div class="card"><h2>Sozlamalar</h2><p>Tizim sozlamalari</p></div>';
  }
 }
 
 function addStudent(){
  const input=document.getElementById("newName");
- if(!input.value.trim())return alert("Ism kiriting");
+ if(!input || !input.value.trim())return alert("Ism kiriting");
  students.push({name:input.value.trim(),present:false});
  save();
  showPage("O‘quvchilar");
 }
+
 function renderStudents(){
  const el=document.getElementById("studentList");
- if(!el)return;
- el.innerHTML=students.map((s,i)=>`<p>${i+1}. ${escapeText(s.name)}</p>`).join("");
+ if(el)el.innerHTML=students.map((s,i)=>`<p>${i+1}. ${escapeText(s.name)}</p>`).join("");
 }
+
 function renderAttendance(){
  const el=document.getElementById("attendance");
- if(!el)return;
- el.innerHTML=students.map((s,i)=>`
- <p>${escapeText(s.name)} 
- <button onclick="toggleAttendance(${i})">${s.present?"Kelgan":"Kelmagan"}</button></p>`).join("");
+ if(el)el.innerHTML=students.map((s,i)=>
+ `<p>${escapeText(s.name)} <button onclick="toggleAttendance(${i})">${s.present?"Kelgan":"Kelmagan"}</button></p>`
+ ).join("");
 }
+
 function toggleAttendance(i){
  students[i].present=!students[i].present;
  save();
  showPage("Davomat");
 }
+
 function save(){
  localStorage.setItem("educall_students",JSON.stringify(students));
 }
+
 function escapeText(s){
- return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
 function logout(){
  currentRole="";
  document.getElementById("app").style.display="none";
  document.getElementById("login").style.display="block";
- document.getElementById("password").value="";
  document.getElementById("username").value="";
+ document.getElementById("password").value="";
+ document.getElementById("role").value="director";
 }
 </script>
 </body>
 </html>
-function loginUser() {
-    const role = document.getElementById("role").value;
-    const user = document.getElementById("username").value.trim();
-    const pass = document.getElementById("password").value;
-
-    const accounts = {
-        director: {
-            username: "director",
-            password: "12345",
-            name: "Direktor"
-        },
-        admin: {
-            username: "admin",
-            password: "12345",
-            name: "Administrator"
-        },
-        teacher: {
-            username: "teacher",
-            password: "12345",
-            name: "O‘qituvchi"
-        }
-    };
-
-    const account = accounts[role];
-
-    if (account && user === account.username && pass === account.password) {
-        document.getElementById("error").innerText = "";
-        document.getElementById("login").style.display = "none";
-        document.getElementById("app").style.display = "block";
-        document.getElementById("welcome").innerText =
-            "Xush kelibsiz, " + account.name;
-
-        currentRole = role;
-        createMenu();
-        showPage("Bosh sahifa");
-    } else {
-        document.getElementById("error").innerText =
-            "Login yoki parol noto‘g‘ri!";
-    }
-}
