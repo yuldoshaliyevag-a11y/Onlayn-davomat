@@ -1,178 +1,707 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marg‘ilon 4-son texnikum</title>
+<title>EduCall AI | Marg‘ilon 4-son texnikum</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#17365d}
-header{background:#123b70;color:white;text-align:center;padding:22px}
-.login{max-width:430px;margin:45px auto;background:white;padding:25px;border-radius:14px}
-input,select{width:100%;padding:13px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
-button{background:#1764b0;color:white;border:0;padding:12px 17px;margin:5px;border-radius:8px;cursor:pointer}
-button:hover{background:#123b70}
-#app{display:none}
-nav{background:white;padding:12px;display:flex;flex-wrap:wrap;gap:5px}
-main{max-width:1100px;margin:20px auto;padding:12px}
-.card{background:white;padding:20px;margin:12px 0;border-radius:12px}
-.error{color:red}
-.stat{font-size:28px;font-weight:bold;color:#1764b0}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#1e293b;
+}
+button,input,select{font:inherit}
+button{
+ border:0;
+ padding:11px 16px;
+ border-radius:9px;
+ background:#2563eb;
+ color:white;
+ cursor:pointer;
+}
+button:hover{background:#1d4ed8}
+
+/* QOR ANIMATSIYASI */
+#snowCanvas{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:9999;
+}
+
+/* LOGIN */
+.login{
+ max-width:430px;
+ margin:65px auto;
+ background:white;
+ padding:30px;
+ border-radius:18px;
+ box-shadow:0 12px 40px #00000012;
+}
+.login h2{color:#123b70}
+.login input,.login select{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border:1px solid #dbe2ea;
+ border-radius:9px;
+}
+.login button{width:100%;margin-top:12px}
+#error{color:#dc2626;font-size:14px}
+
+/* ASOSIY TIZIM */
+#app{display:none;min-height:100vh}
+.sidebar{
+ position:fixed;
+ left:0;
+ top:0;
+ bottom:0;
+ width:245px;
+ background:#102c50;
+ color:white;
+ padding:22px 14px;
+}
+.logo{
+ font-size:23px;
+ font-weight:bold;
+ padding:12px;
+ margin-bottom:25px;
+}
+.logo span{color:#60a5fa}
+.menu button{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:5px 0;
+ background:transparent;
+ color:#dbeafe;
+}
+.menu button:hover,
+.menu button.active{background:#24466e}
+.logout{
+ position:absolute;
+ bottom:20px;
+ left:14px;
+ width:calc(100% - 28px);
+ background:#b91c1c;
+}
+.workspace{margin-left:245px}
+.topbar{
+ background:white;
+ min-height:75px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:15px 28px;
+ box-shadow:0 2px 10px #00000008;
+}
+main{
+ max-width:1400px;
+ margin:auto;
+ padding:28px;
+}
+.heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:12px;
+}
+.heading h1{color:#123b70;font-size:27px}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:17px;
+ margin:24px 0;
+}
+.card,.panel{
+ background:white;
+ padding:22px;
+ border-radius:15px;
+ box-shadow:0 3px 15px #00000008;
+ margin-bottom:18px;
+}
+.card small{color:#64748b}
+.number{
+ font-size:30px;
+ font-weight:bold;
+ color:#2563eb;
+ margin-top:12px;
+}
+input,select{
+ padding:12px;
+ border:1px solid #dbe2ea;
+ border-radius:8px;
+ margin:7px 0;
+}
+table{
+ width:100%;
+ border-collapse:collapse;
+ margin-top:18px;
+}
+th,td{
+ text-align:left;
+ padding:13px;
+ border-bottom:1px solid #e5eaf0;
+}
+th{color:#64748b}
+.empty{text-align:center;color:#94a3b8;padding:20px}
+.danger{background:#dc2626}
+.secondary{background:#64748b}
+@media(max-width:900px){
+ .sidebar{width:190px}
+ .workspace{margin-left:190px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .sidebar{
+  position:relative;
+  width:100%;
+  padding:12px;
+ }
+ .logo{margin:0}
+ .menu{display:flex;overflow-x:auto}
+ .menu button{white-space:nowrap;width:auto}
+ .logout{position:static;width:100%;margin-top:8px}
+ .workspace{margin:0}
+ .topbar{padding:15px;gap:10px}
+ main{padding:14px}
+ .cards{grid-template-columns:repeat(2,1fr);gap:9px}
+ .card{padding:13px}
+ .number{font-size:24px}
+ .panel{overflow-x:auto}
+}
 </style>
 </head>
+
 <body>
 
+<!-- QOR CANVAS -->
+<canvas id="snowCanvas"></canvas>
+
+<!-- LOGIN -->
 <section class="login" id="login">
-<h2>🎓Marg‘ilon 4-son texnikum</h2>
-<p>Marg‘ilon shahar 4-son texnikum</p>
-<h3>Yagona kirish tizimi</h3>
+ <h2>❄️ EduCall AI</h2>
+ <p>Marg‘ilon shahar 4-son texnikum</p>
+ <h3>Yagona kirish tizimi</h3>
 
-<label>Foydalanuvchi roli</label>
-<select id="role">
-<option value="director">Direktor</option>
-<option value="admin">Administrator</option>
-<option value="teacher">O‘qituvchi</option>
-</select>
+ <label>Foydalanuvchi roli</label>
+ <select id="role">
+  <option value="director">Direktor</option>
+  <option value="admin">Administrator</option>
+  <option value="teacher">O‘qituvchi</option>
+ </select>
 
-<input id="username" placeholder="Login">
-<input id="password" type="password" placeholder="Parol">
+ <input id="username" type="email" placeholder="Email manzil">
+ <input id="password" type="password" placeholder="Parol">
 
-<button type="button" onclick="loginUser()">Tizimga kirish</button>
-<p id="error" class="error"></p>
+ <button onclick="loginUser()">Tizimga kirish</button>
+ <p id="error"></p>
 </section>
 
+<!-- DASHBOARD -->
 <div id="app">
-<header>
-<h2>Marg‘ilon shahar 4-son texnikum</h2>
-<p id="welcome"></p>
-</header>
-<nav id="menu"></nav>
-<main id="content"></main>
+
+ <aside class="sidebar">
+  <div class="logo">EduCall <span>AI</span></div>
+  <div class="menu" id="menu"></div>
+  <button class="logout" onclick="logout()">Chiqish</button>
+ </aside>
+
+ <div class="workspace">
+  <header class="topbar">
+   <strong>Marg‘ilon shahar 4-son texnikum</strong>
+   <span id="userName">Foydalanuvchi</span>
+  </header>
+
+  <main>
+   <div class="heading">
+    <h1 id="pageTitle">Bosh sahifa</h1>
+    <span id="today"></span>
+   </div>
+   <div id="content"></div>
+  </main>
+ </div>
 </div>
 
 <script>
-const accounts = {
- director:{username:"director",password:"12345",name:"Direktor"},
- admin:{username:"admin",password:"12345",name:"Administrator"},
- teacher:{username:"teacher",password:"12345",name:"O‘qituvchi"}
-};
+// =================================
+// 1. SUPABASE SOZLAMALARI
+// =================================
+
+const SUPABASE_URL="SUPABASE_PROJECT_URL";
+const SUPABASE_KEY="SUPABASE_PUBLISHABLE_KEY";
+
+let db=null;
+
+if(
+ SUPABASE_URL.startsWith("https://") &&
+ !SUPABASE_URL.includes("PROJECT_URL") &&
+ !SUPABASE_KEY.includes("PUBLISHABLE_KEY")
+){
+ db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+ );
+}
+
+// =================================
+// 2. TIZIM MA'LUMOTLARI
+// =================================
 
 let currentRole="";
-let students=JSON.parse(localStorage.getItem("educall_students")||"[]");
+let students=JSON.parse(
+ localStorage.getItem("educall_students")||"[]"
+);
 
-function loginUser(){
+const menus={
+ director:[
+  "Bosh sahifa","Guruhlar","O‘quvchilar",
+  "Davomat","Davomat tarixi","Hisobotlar"
+ ],
+ admin:[
+  "Bosh sahifa","Guruhlar","O‘quvchilar",
+  "Davomat","Davomat tarixi","Hisobotlar",
+  "AI agent","Sozlamalar"
+ ],
+ teacher:[
+  "Bosh sahifa","O‘quvchilar","Davomat"
+ ]
+};
+
+// =================================
+// 3. LOGIN
+// =================================
+
+async function loginUser(){
+
  const role=document.getElementById("role").value;
- const user=document.getElementById("username").value.trim();
- const pass=document.getElementById("password").value;
- const account=accounts[role];
+ const email=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+ const error=document.getElementById("error");
 
- if(account && user===account.username && pass===account.password){
-  currentRole=role;
-  document.getElementById("error").innerText="";
-  document.getElementById("login").style.display="none";
-  document.getElementById("app").style.display="block";
-  document.getElementById("welcome").innerText="Xush kelibsiz, "+account.name;
-  createMenu();
-  showPage("Bosh sahifa");
- }else{
-  document.getElementById("error").innerText="Login yoki parol noto‘g‘ri!";
+ if(!db){
+  error.innerText="Supabase URL va Publishable key sozlanmagan.";
+  return;
  }
+
+ if(!email || !password){
+  error.innerText="Email va parolni kiriting.";
+  return;
+ }
+
+ error.innerText="Tekshirilmoqda...";
+
+ const {data,error:authError}=await db.auth.signInWithPassword({
+  email,password
+ });
+
+ if(authError){
+  error.innerText=authError.message;
+  return;
+ }
+
+ const {data:profile,error:profileError}=await db
+  .from("profiles")
+  .select("*")
+  .eq("id",data.user.id)
+  .single();
+
+ if(profileError || !profile){
+  error.innerText="Foydalanuvchi profili topilmadi.";
+  await db.auth.signOut();
+  return;
+ }
+
+ if(profile.role!==role){
+  error.innerText="Tanlangan rol profilingizga mos emas.";
+  await db.auth.signOut();
+  return;
+ }
+
+ currentRole=role;
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("app").style.display="block";
+
+ document.getElementById("userName").innerText=
+  profile.full_name || data.user.email;
+
+ createMenu();
+ showPage("Bosh sahifa");
 }
+
+// =================================
+// 4. MENYU
+// =================================
 
 function createMenu(){
- const menus={
- director:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar"],
- admin:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar","Sozlamalar"],
- teacher:["Bosh sahifa","O‘quvchilar","Davomat"]
- };
- document.getElementById("menu").innerHTML="";
+
+ const menu=document.getElementById("menu");
+ menu.innerHTML="";
+
  menus[currentRole].forEach(item=>{
+
   const btn=document.createElement("button");
-  btn.textContent=item;
-  btn.onclick=()=>showPage(item);
-  document.getElementById("menu").appendChild(btn);
+  btn.textContent="▸  "+item;
+
+  btn.onclick=()=>{
+   document.querySelectorAll(".menu button")
+    .forEach(b=>b.classList.remove("active"));
+   btn.classList.add("active");
+   showPage(item);
+  };
+
+  menu.appendChild(btn);
  });
- const exit=document.createElement("button");
- exit.textContent="Chiqish";
- exit.onclick=logout;
- document.getElementById("menu").appendChild(exit);
 }
 
+// =================================
+// 5. SAHIFALAR
+// =================================
+
 function showPage(page){
+
+ document.getElementById("pageTitle").innerText=page;
+
  const el=document.getElementById("content");
 
  if(page==="Bosh sahifa"){
-  el.innerHTML=`<div class="card"><h2>Boshqaruv paneli</h2>
-  <p>O‘quvchilar: <span class="stat">${students.length}</span></p>
-  <p>Kelganlar: <span class="stat">${students.filter(s=>s.present).length}</span></p>
-  <p>Kelmaganlar: <span class="stat">${students.filter(s=>!s.present).length}</span></p></div>`;
+
+  el.innerHTML=`
+   <div class="cards">
+    <div class="card">
+     <small>Jami o‘quvchilar</small>
+     <div class="number">${students.length}</div>
+    </div>
+    <div class="card">
+     <small>Kelganlar</small>
+     <div class="number">${students.filter(s=>s.present).length}</div>
+    </div>
+    <div class="card">
+     <small>Kelmaganlar</small>
+     <div class="number">${students.filter(s=>!s.present).length}</div>
+    </div>
+    <div class="card">
+     <small>Guruhlar</small>
+     <div class="number">1</div>
+    </div>
+   </div>
+
+   <div class="panel">
+    <h2>EduCall AI boshqaruv paneli</h2>
+    <p>Elektron boshqaruv va davomat nazorati tizimiga xush kelibsiz!</p>
+    <p>Marg‘ilon shahar 4-son texnikum</p>
+   </div>`;
  }
+
  else if(page==="Guruhlar"){
-  el.innerHTML='<div class="card"><h2>Guruhlar</h2><p>9-26 guruhi</p></div>';
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>Guruhlar boshqaruvi</h2>
+    <p>9-26 guruhi</p>
+   </div>`;
  }
+
  else if(page==="O‘quvchilar"){
-  el.innerHTML='<div class="card"><h2>O‘quvchilar</h2>'+
-  (currentRole!=="teacher"?'<input id="newName" placeholder="O‘quvchi F.I.Sh."><button onclick="addStudent()">O‘quvchi qo‘shish</button>':'')+
-  '<div id="studentList"></div></div>';
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>O‘quvchilar bazasi</h2>
+
+    ${currentRole!=="teacher"?
+    `<input id="newName" placeholder="O‘quvchi F.I.Sh.">
+     <button onclick="addStudent()">+ O‘quvchi qo‘shish</button>`:""}
+
+    <div id="studentList"></div>
+   </div>`;
+
   renderStudents();
  }
+
  else if(page==="Davomat"){
-  el.innerHTML='<div class="card"><h2>Davomat nazorati</h2><div id="attendance"></div></div>';
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>Davomat nazorati</h2>
+    <p>Bugungi sana: ${new Date().toLocaleDateString("uz-UZ")}</p>
+    <div id="attendance"></div>
+   </div>`;
+
   renderAttendance();
  }
- else if(page==="Hisobotlar"){
-  el.innerHTML=`<div class="card"><h2>Hisobotlar</h2>
-  <p>Jami: ${students.length}</p>
-  <p>Kelganlar: ${students.filter(s=>s.present).length}</p>
-  <p>Kelmaganlar: ${students.filter(s=>!s.present).length}</p></div>`;
+
+ else if(page==="Davomat tarixi"){
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>Davomat tarixi</h2>
+    <p>Tarixiy davomat yozuvlari keyingi bosqichda ulanadi.</p>
+   </div>`;
  }
+
+ else if(page==="Hisobotlar"){
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>Hisobotlar</h2>
+    <p>Jami: ${students.length}</p>
+    <p>Kelganlar: ${students.filter(s=>s.present).length}</p>
+    <p>Kelmaganlar: ${students.filter(s=>!s.present).length}</p>
+    <button onclick="exportCSV()">Excel uchun CSV yuklash</button>
+   </div>`;
+ }
+
+ else if(page==="AI agent"){
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>🤖 EduCall AI agent</h2>
+    <p>Sun’iy intellekt yordamida davomat nazorati moduli.</p>
+    <p>Avtomatik qo‘ng‘iroq va xabarnoma funksiyalari keyingi bosqichda ulanadi.</p>
+   </div>`;
+ }
+
  else if(page==="Sozlamalar"){
-  el.innerHTML='<div class="card"><h2>Sozlamalar</h2><p>Tizim sozlamalari</p></div>';
+
+  el.innerHTML=`
+   <div class="panel">
+    <h2>Tizim sozlamalari</h2>
+    <p>Foydalanuvchi: ${escapeText(document.getElementById("userName").innerText)}</p>
+   </div>`;
  }
 }
 
+// =================================
+// 6. O‘QUVCHILAR
+// =================================
+
 function addStudent(){
+
  const input=document.getElementById("newName");
- if(!input || !input.value.trim())return alert("Ism kiriting");
- students.push({name:input.value.trim(),present:false});
+
+ if(!input || !input.value.trim()){
+  alert("O‘quvchi ismini kiriting!");
+  return;
+ }
+
+ students.push({
+  name:input.value.trim(),
+  present:false
+ });
+
  save();
  showPage("O‘quvchilar");
 }
 
 function renderStudents(){
+
  const el=document.getElementById("studentList");
- if(el)el.innerHTML=students.map((s,i)=>`<p>${i+1}. ${escapeText(s.name)}</p>`).join("");
+ if(!el)return;
+
+ if(!students.length){
+  el.innerHTML='<p class="empty">O‘quvchilar mavjud emas.</p>';
+  return;
+ }
+
+ el.innerHTML=`
+  <table>
+   <thead>
+    <tr><th>#</th><th>F.I.Sh.</th><th>Davomat</th></tr>
+   </thead>
+   <tbody>
+    ${students.map((s,i)=>`
+     <tr>
+      <td>${i+1}</td>
+      <td>${escapeText(s.name)}</td>
+      <td>${s.present?"Kelgan":"Kelmagan"}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>`;
 }
 
+// =================================
+// 7. DAVOMAT
+// =================================
+
 function renderAttendance(){
+
  const el=document.getElementById("attendance");
- if(el)el.innerHTML=students.map((s,i)=>
- `<p>${escapeText(s.name)} <button onclick="toggleAttendance(${i})">${s.present?"Kelgan":"Kelmagan"}</button></p>`
- ).join("");
+ if(!el)return;
+
+ if(!students.length){
+  el.innerHTML='<p class="empty">O‘quvchilar ro‘yxati bo‘sh.</p>';
+  return;
+ }
+
+ el.innerHTML=students.map((s,i)=>`
+  <p>
+   ${escapeText(s.name)}
+   <button class="${s.present?"secondary":"danger"}"
+    onclick="toggleAttendance(${i})">
+    ${s.present?"Kelgan":"Kelmagan"}
+   </button>
+  </p>
+ `).join("");
 }
 
 function toggleAttendance(i){
+
+ if(!students[i])return;
+
  students[i].present=!students[i].present;
  save();
  showPage("Davomat");
 }
 
+// =================================
+// 8. SAQLASH
+// =================================
+
 function save(){
- localStorage.setItem("educall_students",JSON.stringify(students));
+ localStorage.setItem(
+  "educall_students",
+  JSON.stringify(students)
+ );
 }
 
 function escapeText(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-function logout(){
+// =================================
+// 9. HISOBOT
+// =================================
+
+function exportCSV(){
+
+ const rows=[
+  ["F.I.Sh.","Davomat"],
+  ...students.map(s=>[
+   s.name,
+   s.present?"Kelgan":"Kelmagan"
+  ])
+ ];
+
+ const csv="\uFEFF"+rows.map(r=>
+  r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")
+ ).join("\n");
+
+ const blob=new Blob([csv],{
+  type:"text/csv;charset=utf-8"
+ });
+
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(blob);
+
+ a.href=url;
+ a.download="EduCallAI_hisobot.csv";
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+// =================================
+// 10. CHIQISH
+// =================================
+
+async function logout(){
+
+ if(db)await db.auth.signOut();
+
  currentRole="";
+
  document.getElementById("app").style.display="none";
  document.getElementById("login").style.display="block";
- document.getElementById("username").value="";
  document.getElementById("password").value="";
- document.getElementById("role").value="director";
+ document.getElementById("error").innerText="";
 }
+
+// =================================
+// 11. QOR YOG‘ISH ANIMATSIYASI
+// =================================
+
+(function(){
+
+ const canvas=document.getElementById("snowCanvas");
+ const ctx=canvas.getContext("2d");
+
+ let width,height,flakes=[];
+ const count=100;
+
+ function resize(){
+
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+
+  width=window.innerWidth;
+  height=window.innerHeight;
+
+  canvas.width=width*dpr;
+  canvas.height=height*dpr;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  flakes=Array.from({length:count},()=>({
+   x:Math.random()*width,
+   y:Math.random()*height,
+   r:Math.random()*2.5+1,
+   speed:Math.random()*1.2+0.5,
+   drift:Math.random()*0.7-0.35,
+   opacity:Math.random()*0.55+0.35
+  }));
+ }
+
+ function animate(){
+
+  ctx.clearRect(0,0,width,height);
+
+  flakes.forEach(f=>{
+
+   ctx.beginPath();
+   ctx.fillStyle=`rgba(255,255,255,${f.opacity})`;
+   ctx.shadowColor="#93c5fd";
+   ctx.shadowBlur=5;
+   ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+   ctx.fill();
+
+   f.y+=f.speed;
+   f.x+=f.drift+Math.sin(f.y/50)*0.25;
+
+   if(f.y>height){
+    f.y=-5;
+    f.x=Math.random()*width;
+   }
+
+   if(f.x>width)f.x=0;
+   if(f.x<0)f.x=width;
+  });
+
+  ctx.shadowBlur=0;
+  requestAnimationFrame(animate);
+ }
+
+ resize();
+ window.addEventListener("resize",resize);
+ animate();
+
+})();
+
 </script>
 </body>
 </html>
