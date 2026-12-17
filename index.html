@@ -1,43 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EduCall AI — Marg‘ilon 4-son texnikum</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Marg‘ilon 4-son texnikum</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#eef3f9;color:#17365d}
-header{background:#123b70;color:white;padding:22px;text-align:center}
-.login{max-width:430px;margin:55px auto;background:white;padding:28px;border-radius:16px;box-shadow:0 8px 30px #0001}
-input,button{width:100%;padding:13px;margin:9px 0;border:1px solid #ccd5e1;border-radius:9px}
-button{background:#1764b0;color:white;border:0;cursor:pointer;font-weight:bold}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#17365d}
+header{background:#123b70;color:white;text-align:center;padding:22px}
+.login{max-width:430px;margin:45px auto;background:white;padding:25px;border-radius:14px}
+input,select{width:100%;padding:13px;margin:10px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#1764b0;color:white;border:0;padding:12px 17px;margin:5px;border-radius:8px;cursor:pointer}
 button:hover{background:#123b70}
 #app{display:none}
-nav{background:white;padding:12px;display:flex;gap:8px;flex-wrap:wrap}
-nav button{width:auto}
+nav{background:white;padding:12px;display:flex;flex-wrap:wrap;gap:5px}
 main{max-width:1100px;margin:20px auto;padding:12px}
-.card{background:white;padding:22px;margin:12px 0;border-radius:13px}
-.error{color:#c62828}
+.card{background:white;padding:20px;margin:12px 0;border-radius:12px}
+.error{color:red}
+.stat{font-size:28px;font-weight:bold;color:#1764b0}
 </style>
 </head>
 <body>
 
 <section class="login" id="login">
-<h2>🎓 EduCall AI</h2>
+<h2>🎓Marg‘ilon 4-son texnikum</h2>
 <p>Marg‘ilon shahar 4-son texnikum</p>
 <h3>Yagona kirish tizimi</h3>
-<input id="email" type="email" placeholder="Elektron pochta">
+
+<label>Foydalanuvchi roli</label>
+<select id="role">
+<option value="director">Direktor</option>
+<option value="admin">Administrator</option>
+<option value="teacher">O‘qituvchi</option>
+</select>
+
+<input id="username" placeholder="Login">
 <input id="password" type="password" placeholder="Parol">
-<button onclick="loginUser()">Tizimga kirish</button>
+
+<button type="button" onclick="loginUser()">Tizimga kirish</button>
 <p id="error" class="error"></p>
 </section>
 
 <div id="app">
 <header>
 <h2>Marg‘ilon shahar 4-son texnikum</h2>
-<p>EduCall AI — Elektron boshqaruv tizimi</p>
 <p id="welcome"></p>
 </header>
 <nav id="menu"></nav>
@@ -45,177 +51,127 @@ main{max-width:1100px;margin:20px auto;padding:12px}
 </div>
 
 <script>
-const SUPABASE_URL = "https://dkvihllefnrfkdmkdxky.supabase.co";
-const SUPABASE_KEY = "sb_publishable_diZvYQ5iwy2W6Ym9uJjIBQ_w0U5QYAE";
+const accounts = {
+ director:{username:"director",password:"12345",name:"Direktor"},
+ admin:{username:"admin",password:"12345",name:"Administrator"},
+ teacher:{username:"teacher",password:"12345",name:"O‘qituvchi"}
+};
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentRole="";
+let students=JSON.parse(localStorage.getItem("educall_students")||"[]");
 
-let currentRole = "";
-let currentUser = null;
+function loginUser(){
+ const role=document.getElementById("role").value;
+ const user=document.getElementById("username").value.trim();
+ const pass=document.getElementById("password").value;
+ const account=accounts[role];
 
-async function loginUser(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const error=document.getElementById("error");
-
- error.textContent="Tekshirilmoqda...";
-
- const {data,error:loginError}=await db.auth.signInWithPassword({
-  email,password
- });
-
- if(loginError){
-  error.textContent="Kirish xatosi: "+loginError.message;
-  return;
+ if(account && user===account.username && pass===account.password){
+  currentRole=role;
+  document.getElementById("error").innerText="";
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("welcome").innerText="Xush kelibsiz, "+account.name;
+  createMenu();
+  showPage("Bosh sahifa");
+ }else{
+  document.getElementById("error").innerText="Login yoki parol noto‘g‘ri!";
  }
-
- currentUser=data.user;
-
- const {data:profile,error:profileError}=await db
-  .from("profiles")
-  .select("full_name,role")
-  .eq("id",currentUser.id)
-  .single();
-
- if(profileError || !profile){
-  await db.auth.signOut();
-  error.textContent="Foydalanuvchi profili topilmadi.";
-  return;
- }
-
- currentRole=profile.role;
- document.getElementById("login").style.display="none";
- document.getElementById("app").style.display="block";
- document.getElementById("welcome").textContent=
-  "Xush kelibsiz, "+profile.full_name+" ("+currentRole+")";
-
- createMenu();
- showPage("Bosh sahifa");
 }
 
 function createMenu(){
  const menus={
-  director:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar"],
-  admin:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar","Sozlamalar"],
-  teacher:["Bosh sahifa","O‘quvchilar","Davomat"]
+ director:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar"],
+ admin:["Bosh sahifa","Guruhlar","O‘quvchilar","Davomat","Hisobotlar","Sozlamalar"],
+ teacher:["Bosh sahifa","O‘quvchilar","Davomat"]
  };
-
- const nav=document.getElementById("menu");
- nav.innerHTML="";
-
- (menus[currentRole]||[]).forEach(page=>{
+ document.getElementById("menu").innerHTML="";
+ menus[currentRole].forEach(item=>{
   const btn=document.createElement("button");
-  btn.textContent=page;
-  btn.onclick=()=>showPage(page);
-  nav.appendChild(btn);
+  btn.textContent=item;
+  btn.onclick=()=>showPage(item);
+  document.getElementById("menu").appendChild(btn);
  });
-
  const exit=document.createElement("button");
  exit.textContent="Chiqish";
  exit.onclick=logout;
- nav.appendChild(exit);
+ document.getElementById("menu").appendChild(exit);
 }
 
-async function showPage(page){
+function showPage(page){
  const el=document.getElementById("content");
- el.innerHTML='<div class="card">Yuklanmoqda...</div>';
 
  if(page==="Bosh sahifa"){
-  const {count,error}=await db.from("students")
-   .select("*",{count:"exact",head:true});
-
-  el.innerHTML=`<div class="card">
-   <h2>Boshqaruv paneli</h2>
-   <p>Jami o‘quvchilar: <b>${error?"Ma'lumot olinmadi":count}</b></p>
-   <p>EduCall AI tizimiga xush kelibsiz!</p>
-  </div>`;
+  el.innerHTML=`<div class="card"><h2>Boshqaruv paneli</h2>
+  <p>O‘quvchilar: <span class="stat">${students.length}</span></p>
+  <p>Kelganlar: <span class="stat">${students.filter(s=>s.present).length}</span></p>
+  <p>Kelmaganlar: <span class="stat">${students.filter(s=>!s.present).length}</span></p></div>`;
  }
-
  else if(page==="Guruhlar"){
-  const {data,error}=await db.from("groups").select("*").order("id");
-  el.innerHTML='<div class="card"><h2>Guruhlar</h2>'+
-   (error?'<p>Guruhlarni yuklashda xatolik.</p>':
-   (data.length?data.map(g=>`<p>${escapeText(g.name)}</p>`).join(""):"Hozircha guruhlar yo‘q."))+
-   (["director","admin"].includes(currentRole)?
-   '<input id="groupName" placeholder="Yangi guruh nomi"><button onclick="addGroup()">Guruh qo‘shish</button>':"")+
-   '</div>';
+  el.innerHTML='<div class="card"><h2>Guruhlar</h2><p>9-26 guruhi</p></div>';
  }
-
  else if(page==="O‘quvchilar"){
-  const {data,error}=await db.from("students").select("id,full_name,group_id").order("id");
   el.innerHTML='<div class="card"><h2>O‘quvchilar</h2>'+
-   (error?'<p>O‘quvchilarni yuklashda xatolik.</p>':
-   (data.length?data.map(s=>`<p>${escapeText(s.full_name)}</p>`).join(""):"O‘quvchilar hali kiritilmagan."))+
-   (["director","admin"].includes(currentRole)?
-   '<input id="newName" placeholder="O‘quvchi F.I.Sh."><button onclick="addStudent()">O‘quvchi qo‘shish</button>':"")+
-   '</div>';
+  (currentRole!=="teacher"?'<input id="newName" placeholder="O‘quvchi F.I.Sh."><button onclick="addStudent()">O‘quvchi qo‘shish</button>':'')+
+  '<div id="studentList"></div></div>';
+  renderStudents();
  }
-
  else if(page==="Davomat"){
-  const {data,error}=await db.from("students").select("id,full_name").order("id");
-  if(error){el.innerHTML='<div class="card">Davomatni yuklashda xatolik.</div>';return;}
-  const {data:records}=await db.from("attendance")
-   .select("student_id,status")
-   .eq("attendance_date",new Date().toISOString().slice(0,10));
-  el.innerHTML='<div class="card"><h2>Bugungi davomat</h2>'+
-   (data.length?data.map(s=>{
-    const r=(records||[]).find(a=>a.student_id===s.id);
-    return `<p>${escapeText(s.full_name)} — ${r?r.status:"Qayd etilmagan"}
-    <button onclick="markAttendance(${s.id},'${r&&r.status==='present'?'absent':'present'}')">
-    ${r&&r.status==='present'?'Kelmagan':'Kelgan'}</button></p>`;
-   }).join(""):"O‘quvchilar yo‘q.")+'</div>';
+  el.innerHTML='<div class="card"><h2>Davomat nazorati</h2><div id="attendance"></div></div>';
+  renderAttendance();
  }
-
  else if(page==="Hisobotlar"){
-  const {count}=await db.from("students").select("*",{count:"exact",head:true});
-  el.innerHTML=`<div class="card"><h2>Hisobotlar</h2><p>Jami o‘quvchilar: ${count??"—"}</p></div>`;
+  el.innerHTML=`<div class="card"><h2>Hisobotlar</h2>
+  <p>Jami: ${students.length}</p>
+  <p>Kelganlar: ${students.filter(s=>s.present).length}</p>
+  <p>Kelmaganlar: ${students.filter(s=>!s.present).length}</p></div>`;
  }
-
  else if(page==="Sozlamalar"){
-  el.innerHTML='<div class="card"><h2>Sozlamalar</h2><p>EduCall AI</p></div>';
+  el.innerHTML='<div class="card"><h2>Sozlamalar</h2><p>Tizim sozlamalari</p></div>';
  }
 }
 
-async function addStudent(){
- const name=document.getElementById("newName").value.trim();
- if(!name)return alert("O‘quvchi ismini kiriting");
- const {error}=await db.from("students").insert({full_name:name});
- if(error){alert("Xatolik: "+error.message);return;}
+function addStudent(){
+ const input=document.getElementById("newName");
+ if(!input || !input.value.trim())return alert("Ism kiriting");
+ students.push({name:input.value.trim(),present:false});
+ save();
  showPage("O‘quvchilar");
 }
 
-async function addGroup(){
- const name=document.getElementById("groupName").value.trim();
- if(!name)return alert("Guruh nomini kiriting");
- const {error}=await db.from("groups").insert({name});
- if(error){alert("Xatolik: "+error.message);return;}
- showPage("Guruhlar");
+function renderStudents(){
+ const el=document.getElementById("studentList");
+ if(el)el.innerHTML=students.map((s,i)=>`<p>${i+1}. ${escapeText(s.name)}</p>`).join("");
 }
 
-async function markAttendance(studentId,status){
- const {error}=await db.from("attendance").upsert({
-  student_id:studentId,
-  attendance_date:new Date().toISOString().slice(0,10),
-  status,
-  recorded_by:currentUser.id
- },{onConflict:"student_id,attendance_date"});
- if(error){alert("Davomat xatosi: "+error.message);return;}
+function renderAttendance(){
+ const el=document.getElementById("attendance");
+ if(el)el.innerHTML=students.map((s,i)=>
+ `<p>${escapeText(s.name)} <button onclick="toggleAttendance(${i})">${s.present?"Kelgan":"Kelmagan"}</button></p>`
+ ).join("");
+}
+
+function toggleAttendance(i){
+ students[i].present=!students[i].present;
+ save();
  showPage("Davomat");
 }
 
-function escapeText(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function save(){
+ localStorage.setItem("educall_students",JSON.stringify(students));
 }
 
-async function logout(){
- await db.auth.signOut();
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function logout(){
  currentRole="";
- currentUser=null;
  document.getElementById("app").style.display="none";
  document.getElementById("login").style.display="block";
+ document.getElementById("username").value="";
  document.getElementById("password").value="";
+ document.getElementById("role").value="director";
 }
 </script>
 </body>
